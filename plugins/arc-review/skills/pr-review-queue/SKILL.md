@@ -68,6 +68,12 @@ findings to a file:
   fail (fixtures that never reach the changed code, over-mocking, skips), and ARC's house rules
   in `CLAUDE.md`. It proves each bug: the call path, and where cheap a small script or the one
   relevant test.
+
+  It reads every added line for **commentary**, a needs-fixing point wherever it appears: an
+  inline `#` comment in ARC code or tests, and any docstring or comment that discusses, argues
+  or justifies (why this design, what was considered, what a reviewer asked, what it replaces)
+  instead of describing what the code does. A docstring states behaviour; the reasoning belongs
+  in the PR conversation.
 - **Chemistry reviewer, when the PR touches chemistry**: species or TS geometry, bond orders,
   charge, spin and multiplicity, electron counts, resonance, reaction families and atom mapping,
   NMD and TS validation, IRC, conformers and rotors, thermo, kinetics, symmetry numbers, levels
