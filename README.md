@@ -33,8 +33,13 @@ Nothing is ever posted to GitHub without the reviewer saying so.
    /plugin marketplace add calvinp0/arc-review-tools
    /plugin install arc-review@arc-review-tools
    ```
-   Update later with `/plugin marketplace update arc-review-tools`.
-5. **Add yourself to the people table** in `plugins/arc-review/jira.md` (GitHub login → Jira
+   Update later with `/plugin marketplace update arc-review-tools` and
+   `/plugin update arc-review@arc-review-tools`, then restart Claude Code.
+5. **Slack notifications.** In Slack open **Apps → Jira Cloud → Home**, sign in with your
+   Atlassian account, and keep personal notifications on. Every handoff assigns the ticket to
+   whoever acts next, so you get a DM when a PR is ready for your review and when your PR's
+   review is done.
+6. **Add yourself to the people table** in `plugins/arc-review/jira.md` (GitHub login → Jira
    accountId) with a PR here. Until then the skills look you up by name and ask you to confirm.
 
 ## Your review style (reviewers)
