@@ -1,0 +1,8 @@
+{
+  "name": "arc-review",
+  "description": "Track ARC pull-request reviews in Jira (project ARC): file a PR as a ticket, work the review queue, hand a PR back for re-review.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Calvin Pieters"
+  }
+}

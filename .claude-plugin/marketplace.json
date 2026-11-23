@@ -1,0 +1,14 @@
+{
+  "name": "arc-review-tools",
+  "description": "Claude Code skills for tracking ARC pull-request reviews in Jira.",
+  "owner": {
+    "name": "Calvin Pieters"
+  },
+  "plugins": [
+    {
+      "name": "arc-review",
+      "source": "./plugins/arc-review",
+      "description": "Track ARC pull-request reviews in Jira (project ARC): file a PR as a ticket, work the review queue, hand a PR back for re-review."
+    }
+  ]
+}
