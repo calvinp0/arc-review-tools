@@ -61,27 +61,38 @@ code at the head, not against the author's reply: resolved (drop it) or still op
 A large diff goes to a subagent, briefed with the PR, the base, the worktree, and the style
 file's rules, which writes its draft to a file.
 
-Each draft goes to the session scratchpad with a proposed verdict: **changes** if any point
-survives, **approve** if none does.
+Each draft goes to the session scratchpad with one verdict, decided by its points:
+
+| Verdict | When | GitHub event | Jira status |
+|---|---|---|---|
+| **changes** | at least one point must be fixed before merging | `REQUEST_CHANGES` | Changes Request |
+| **comment** | points remain, none blocks merging (questions, things to confirm) | `COMMENT` | Changes Request |
+| **approve** | no point survives | `APPROVE` | Approved |
 
 Done when every queued ticket has a draft and a verdict, or a stated reason it has none.
 
 ### 5. Stop for the reviewer
 
-Present the drafts, one per ticket, with the proposed verdict. **Wait.** A posted review is
-public; only the reviewer's explicit word ("post", "post 1 and 3", "approve ARC-7") sends
-anything. A ticket the reviewer defers goes back to the status it came from.
+Present the drafts, one per ticket, each with its verdict. **Wait.** A posted review is
+public; only the reviewer's explicit word ("post", "post 1 and 3") sends anything, with the
+verdict as drafted unless the reviewer changes it.
+
+An **approve** verdict always gets its own question before anything is posted, even after
+"post": name the PR and ticket and ask whether to approve. Approval is posted only on a yes to
+that question; on anything else the ticket stays where it is.
+
+A ticket the reviewer defers goes back to the status it came from.
 
 ### 6. Post and hand back
 
 For each ticket cleared:
 
 1. Post one review: `gh api repos/ReactionMechanismGenerator/ARC/pulls/<N>/reviews` with
-   `commit_id` = head SHA, `event: COMMENT`, and `comments[]` of `{path, line, side: "RIGHT",
-   body}`. A point whose line is outside the diff goes in the review `body` with its `path:line`.
-   `event: APPROVE` only when the reviewer says approve.
+   `commit_id` = head SHA, `event` from the verdict table, and `comments[]` of `{path, line,
+   side: "RIGHT", body}`. A point whose line is outside the diff goes in the review `body` with
+   its `path:line`. A submitted review's event cannot be changed afterwards.
 2. Comment on the ticket: the review URL, then one line per open point.
-3. Transition to **Changes Request** (points remain) or **Approved** (none remain).
+3. Transition to the verdict's Jira status.
 4. Re-read the changelog: an assignee change by "Automation for Jira" confirms the handback.
 
 Done when every cleared ticket is posted, commented, transitioned and handed back.
