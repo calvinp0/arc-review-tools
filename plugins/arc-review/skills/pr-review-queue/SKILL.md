@@ -58,8 +58,29 @@ earlier reviews and their threads (`gh api repos/ReactionMechanismGenerator/ARC/
 and `.../comments`) and the commits since the last one. Judge each earlier point against the
 code at the head, not against the author's reply: resolved (drop it) or still open (carry it).
 
-A large diff goes to a subagent, briefed with the PR, the base, the worktree, and the style
-file's rules, which writes its draft to a file.
+#### Reviewers
+
+Every review runs as subagents, in parallel, each briefed with the PR, the base, the worktree,
+the earlier points of a re-review round, and the style file's rules, and each writing its
+findings to a file:
+
+- **Code reviewer, always.** Correctness and edge cases, every earlier point, tests that cannot
+  fail (fixtures that never reach the changed code, over-mocking, skips), and ARC's house rules
+  in `CLAUDE.md`. It proves each bug: the call path, and where cheap a small script or the one
+  relevant test.
+- **Chemistry reviewer, when the PR touches chemistry**: species or TS geometry, bond orders,
+  charge, spin and multiplicity, electron counts, resonance, reaction families and atom mapping,
+  NMD and TS validation, IRC, conformers and rotors, thermo, kinetics, symmetry numbers, levels
+  of theory, ESS inputs and output parsing. It checks the chemistry against the literature and
+  the group knowledge base (rag-drg `search_knowledge`, `lookup_level_of_theory`), and that each
+  result stays physically sensible; a test asserting a physically wrong answer is a finding.
+
+Decide on the chemistry reviewer from the diff itself, file names and changed lines, and state
+the decision and its reason at the top of the draft. Pure engineering (scheduling, queues, SSH,
+file handling, CI) runs the code reviewer alone.
+
+Merge the reviewers' findings into one draft: drop duplicates, keep each point's `path:line`,
+and keep only points that survive the style file.
 
 Each draft goes to the session scratchpad with one verdict, decided by its points:
 
