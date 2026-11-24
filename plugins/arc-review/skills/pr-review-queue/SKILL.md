@@ -49,6 +49,11 @@ summary. A ticket with neither is reported as unresolved; ask, never guess a num
 
 ### 4. Draft each review
 
+Check the ticket's reporter against the PR author (`gh pr view <N> --json author`, mapped through
+the people table). A ticket filed by someone else on the author's behalf carries the filer as
+reporter, and the handback rule would then send the review to the filer. Correct the reporter
+with `editJiraIssue` before going on.
+
 Transition the ticket to **In Review**. Review the PR at its head SHA in a git worktree beside
 the user's ARC checkout, following ARC's `CLAUDE.md`. For a stacked PR, review the PR's own diff
 against its base branch, not against `main`.
@@ -120,7 +125,9 @@ For each ticket cleared:
    its `path:line`. A submitted review's event cannot be changed afterwards.
 2. Comment on the ticket: the review URL, then one line per open point.
 3. Transition to the verdict's Jira status.
-4. Re-read the changelog: an assignee change by "Automation for Jira" confirms the handback.
+4. Re-read the changelog: an assignee change by "Automation for Jira" to the **PR author**
+   confirms the handback. Any other assignee means the reporter is wrong: fix the reporter and
+   the assignee.
 
 Done when every cleared ticket is posted, commented, transitioned and handed back.
 

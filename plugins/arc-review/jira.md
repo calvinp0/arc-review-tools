@@ -54,12 +54,16 @@ the `arc-review-tools` repo. Someone with no Jira account needs an invitation fr
 | GitHub | Jira accountId | Jira display name |
 |---|---|---|
 | calvinp0 | `70121:2d028a85-7fc2-41c6-b5fa-61e56ed8e935` | Calvin Pieters |
-| alongd | `712020:abaa2477-eae0-4291-977d-4c6567c894b1` | Alon Grinmberg Dana |
+| alongd | `712020:abaa2477-eae0-4291-977d-4c6567c894b1` | Alon Grinberg Dana |
+| kfir4444 | `712020:ca6978bc-14eb-4781-834c-fa7ccf081609` | Kfir Kaplan |
+| LeenFahoum | `712020:4979dee8-5c25-4211-bf9d-0ba42c58b75e` | Leen Fahoum |
 
 ## MCP gotchas
 
 - `createJiraIssue` `additional_fields` takes the reporter as a **bare accountId string**,
   `{"reporter": "<accountId>"}`. A `{"id": ...}` object arrives double-wrapped and Jira answers
   "The reporter specified is not a user."
+- `editJiraIssue` is the opposite: `fields` takes `{"reporter": {"accountId": "<accountId>"}}`. A bare
+  string is rejected with "Reporter is required."
 - A web link added twice becomes two links, and nothing removes one. List before adding.
 - Statuses, rules, users and ticket deletion are UI-only; the MCP cannot change them.
