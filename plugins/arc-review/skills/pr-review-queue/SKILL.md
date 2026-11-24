@@ -65,9 +65,14 @@ code at the head, not against the author's reply: resolved (drop it) or still op
 
 #### Reviewers
 
-Every review runs as subagents, in parallel, each briefed with the PR, the base, the worktree,
-the earlier points of a re-review round, and the style file's rules, and each writing its
-findings to a file:
+Every review runs as subagents, in parallel, each writing its findings to its own file in the
+session scratchpad. Brief them through one shared file: copy `../../review-brief.md` (relative
+to this skill's base directory) into the scratchpad as `BRIEF-<N>.md` and fill every `{...}`
+placeholder: the PR, head, base and merge-base, worktree, scratch directory, a short summary of
+what the PR does, and the earlier points of a re-review round (or "None, round 1"; on round 1,
+list any bot or human threads the author says are fixed, so they are re-checked rather than
+repeated). Each subagent's prompt names the brief, its output file and its role's scope below;
+the brief carries everything the roles share.
 
 - **Code reviewer, always.** Correctness and edge cases, every earlier point, tests that cannot
   fail (fixtures that never reach the changed code, over-mocking, skips), and ARC's house rules
@@ -91,9 +96,32 @@ the decision and its reason at the top of the draft. Pure engineering (schedulin
 file handling, CI) runs the code reviewer alone.
 
 Merge the reviewers' findings into one draft: drop duplicates, keep each point's `path:line`,
-and keep only points that survive the style file.
+and keep only points that survive the style file. Re-run any reviewer evidence a point rests on
+before keeping it.
 
-Each draft goes to the session scratchpad with one verdict, decided by its points:
+Each draft goes to the session scratchpad as `draft-<N>.md`, in the shape the posting script
+reads:
+
+```
+# PR #<N> (<ticket key>) head <short sha> — verdict: <changes|comment|approve>
+
+<chemistry reviewer used or not, and why>
+
+## Inline
+
+- <path>:<line>
+  <comment body, every line indented two spaces>
+
+## Body
+
+<points whose line is outside the diff, each with its path:line; omit the section if none>
+```
+
+Then check it: `python3 ../../scripts/verify_anchors.py <draft>` prints OK or MISS per point and
+fails if the PR head has moved. Move a MISS to an added line that shows the problem, or into
+`## Body`. Every point passes before the draft is presented.
+
+The verdict is decided by the points:
 
 | Verdict | When | GitHub event | Jira status |
 |---|---|---|---|
@@ -119,17 +147,19 @@ A ticket the reviewer defers goes back to the status it came from.
 
 For each ticket cleared:
 
-1. Post one review: `gh api repos/ReactionMechanismGenerator/ARC/pulls/<N>/reviews` with
-   `commit_id` = head SHA, `event` from the verdict table, and `comments[]` of `{path, line,
-   side: "RIGHT", body}`. A point whose line is outside the diff goes in the review `body` with
-   its `path:line`. A submitted review's event cannot be changed afterwards.
+1. Post one review: `python3 ../../scripts/post_review.py <draft>` (relative to this skill's
+   base directory). It re-checks the anchors and the head, posts nothing if either fails, takes
+   the event from the draft's verdict, and reports how many inline comments GitHub stored. An
+   approve draft also needs `--approve`, passed only after the reviewer's yes. `--dry-run`
+   prints the payload without posting. A submitted review's event cannot be changed afterwards.
 2. Comment on the ticket: the review URL, then one line per open point.
 3. Transition to the verdict's Jira status.
 4. Re-read the changelog: an assignee change by "Automation for Jira" to the **PR author**
    confirms the handback. Any other assignee means the reporter is wrong: fix the reporter and
    the assignee.
 
-Done when every cleared ticket is posted, commented, transitioned and handed back.
+Done when every cleared ticket is posted, commented, transitioned and handed back. Then remove
+the review worktree and the ticket's brief, findings and draft files from the scratchpad.
 
 ### 7. Report
 

@@ -55,7 +55,24 @@ Without that file it uses plain defaults and says so. Write your own; a starting
 - Whether to propose fixes or code suggestions.
 - Tone and words to avoid.
 - What must be proven before it is written down (a failing test, a traced call path).
+
+## Reviewer rules
+
+- How the reviewer subagents run things on your machine: e.g. your exact pytest command, a
+  memory cap, a lock file, an env var.
 ```
+
+The reviewer subagents read this file too: its points rules decide what they report, and a
+`## Reviewer rules` section, if present, tells them how to run tests and scripts.
+
+## What a review run uses
+
+- `plugins/arc-review/review-brief.md`: the shared brief every reviewer subagent gets, filled
+  in per PR.
+- `plugins/arc-review/scripts/verify_anchors.py <draft>`: checks every inline point sits on a
+  line the PR adds, and that the PR head has not moved.
+- `plugins/arc-review/scripts/post_review.py <draft> [--dry-run] [--approve]`: re-runs that check
+  and posts the draft as one review at the head. It needs only `python3` and `gh`.
 
 ## Known gap
 
