@@ -14,8 +14,10 @@ reviewer: /arc-review:pr-review-queue    → drafts the review; on "post", posts
                                            → Changes Request, assigned back to the author
 author: pushes fixes, /arc-review:pr-ready 1093
                                          → Ready for Re-Review, assigned to the reviewer
-reviewer: /arc-review:pr-review-queue    → re-review … until Approved
-author or reviewer merges                → next queue run moves the ticket to Done
+reviewer: /arc-review:pr-review-queue    → re-review … until Approved for Main
+                                           (Approved for Stack while the base is another PR)
+author or reviewer merges                → next queue run moves the ticket to Merged
+                                           (Merged into Stack when the base is another PR)
 ```
 
 Nothing is ever posted to GitHub without the reviewer saying so.

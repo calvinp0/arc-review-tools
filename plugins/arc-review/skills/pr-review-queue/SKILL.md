@@ -22,15 +22,20 @@ when.
 
 ## Steps
 
-### 1. Sweep merged tickets
+### 1. Sweep approved tickets
 
-JQL `project = ARC AND status = Approved`. For each, resolve the PR (step 3) and run
-`gh pr view <N> -R ReactionMechanismGenerator/ARC --json state,mergedAt,mergedBy`.
+JQL `project = ARC AND status in (10009, 10010)` (Approved for Main, Approved for Stack). For
+each, resolve the PR (step 3) and run
+`gh pr view <N> -R ReactionMechanismGenerator/ARC --json state,baseRefName,mergedAt,mergedBy`.
 
-- `MERGED` → transition to **Done** and comment `Merged <date> by <login>.`
-- `CLOSED` unmerged, or still `OPEN` → leave it; list it in the report.
+- `MERGED` into `main` → transition to **Merged** and comment `Merged into main <date> by <login>.`
+- `MERGED` into any other base → transition to **Merged into Stack** and comment
+  `Merged into <base> <date> by <login>.`
+- `OPEN` in Approved for Stack with base now `main` → transition to **Approved for Main**.
+- `OPEN` in Approved for Main with a base other than `main` → transition to **Approved for Stack**.
+- `CLOSED` unmerged, or `OPEN` with a status that matches its base → leave it; list it in the report.
 
-Done when every Approved ticket is either Done or listed.
+Done when every approved ticket is merged, moved, or listed.
 
 ### 2. Build the queue
 
@@ -127,7 +132,7 @@ The verdict is decided by the points:
 |---|---|---|---|
 | **changes** | at least one point must be fixed before merging | `REQUEST_CHANGES` | Changes Request |
 | **comment** | points remain, none blocks merging (questions, things to confirm) | `COMMENT` | Changes Request |
-| **approve** | no point survives | `APPROVE` | Approved |
+| **approve** | no point survives | `APPROVE` | Approved for Main when the PR's base is `main`, otherwise Approved for Stack |
 
 Done when every queued ticket has a draft and a verdict, or a stated reason it has none.
 
@@ -156,12 +161,13 @@ For each ticket cleared:
 3. Transition to the verdict's Jira status.
 4. Re-read the changelog: an assignee change by "Automation for Jira" to the **PR author**
    confirms the handback. Any other assignee means the reporter is wrong: fix the reporter and
-   the assignee.
+   the assignee. No automation change at all means the rule does not fire on that status: set
+   the assignee to the PR author with `editJiraIssue` and tell the user which rule to fix.
 
 Done when every cleared ticket is posted, commented, transitioned and handed back. Then remove
 the review worktree and the ticket's brief, findings and draft files from the scratchpad.
 
 ### 7. Report
 
-Per ticket: key, PR, new status, new assignee, review URL. Then the leftovers: Approved but
-unmerged, closed unmerged, unresolved, deferred.
+Per ticket: key, PR, new status, new assignee, review URL. Then the leftovers: Approved for
+Main or for Stack but unmerged, closed unmerged, unresolved, deferred.

@@ -17,7 +17,8 @@ Arguments: one or more PR numbers or URLs.
 
 JQL `project = ARC AND labels = "pr-<N>"`. It must be in **Changes Request**. Any other status:
 report it and stop for that PR. Awaiting Review and In Review mean the review has not been
-posted; Approved means there is nothing to re-review.
+posted; Approved for Main, Approved for Stack and both Merged statuses mean there is nothing
+to re-review.
 
 ### 2. Name the reviewer
 

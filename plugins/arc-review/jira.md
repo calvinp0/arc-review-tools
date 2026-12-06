@@ -18,24 +18,34 @@ running the skill, so `currentUser()` in JQL is that person. GitHub repo
 
 ## Statuses
 
-Names are exact. Transition by target status name from `listJiraIssueTransitions`.
+Transition with `listJiraIssueTransitions`, matching the status a transition leads to, not the
+transition's name: the transition into **Merged** is named "Done". Match by status id; ids
+survive a rename, and JQL accepts them (`status = 10009`).
 
-| Status | Means | Next actor |
-|---|---|---|
-| Awaiting Review | filed, not yet reviewed | reviewer |
-| In Review | the reviewer is drafting | reviewer |
-| Changes Request | review posted, fixes needed | author |
-| Ready for Re-Review | the author pushed fixes | reviewer |
-| Approved | nothing left to fix | author, who merges |
-| Done | PR merged | nobody |
+| Status | Id | Means | Next actor |
+|---|---|---|---|
+| Awaiting Review | 10003 | filed, not yet reviewed | reviewer |
+| In Review | 10004 | the reviewer is drafting | reviewer |
+| Changes Request | 10006 | review posted, fixes needed | author |
+| Ready for Re-Review | 10007 | the author pushed fixes | reviewer |
+| Approved for Main | 10009 | nothing left to fix; the PR's base is `main` | author, who merges |
+| Approved for Stack | 10010 | nothing left to fix; the PR's base is another PR's branch | author, once the PRs below it merge |
+| Merged | 10005 | PR merged into `main` | nobody |
+| Merged into Stack | 10011 | PR merged into another PR's branch | nobody |
+
+The PR's base branch at that moment (`gh pr view <N> --json baseRefName`) decides between Main
+and Stack. A stacked PR's base becomes `main` once the PRs below it merge, so an Approved for
+Stack ticket later moves to Approved for Main.
+
+**Approved** (10008) is retired: nothing moves a ticket into it.
 
 ## Automation (owns every assignee change)
 
 | Rule | Fires on | Does |
 |---|---|---|
-| PR review: hand back to author | → Changes Request, → Approved | assigns the reporter |
+| PR review: hand back to author | → Changes Request, → Approved for Main, → Approved for Stack | assigns the reporter |
 | PR review: hand to reviewer | → Ready for Re-Review | assigns **Calvin** (hard-coded) |
-| PR review: notify approval | → Approved | comments mentioning the reporter |
+| PR review: notify approval | → Approved for Main | comments mentioning the reporter |
 
 The second rule is the known gap: a PR reviewed by anyone other than Calvin comes back to Calvin
 on re-review. The reviewer of a round is the person who moved the ticket to **Changes Request**
