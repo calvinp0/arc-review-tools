@@ -35,6 +35,16 @@ each, resolve the PR (step 3) and run
 - `OPEN` in Approved for Main with a base other than `main` → transition to **Approved for Stack**.
 - `CLOSED` unmerged, or `OPEN` with a status that matches its base → leave it; list it in the report.
 
+Every open ticket in **Approved for Main** after these moves: check GitHub still holds the
+approval (`gh pr view <N> --json reviewDecision`). `main`'s branch rule dismisses an approval
+whenever the PR's merge-base changes, which happens each time a PR below it in a stack merges,
+with no new code pushed. On `REVIEW_REQUIRED`, find the dismissed approval and its reviewer in
+`gh api .../pulls/<N>/reviews`, list the commits since its `commit_id`, and check every merge
+among them with `git show --remerge-diff <sha>`. Only merges whose resolutions stay inside the
+conflict: the approval is re-posted on the original reviewer's yes (step 5), or, when that
+reviewer is someone else, listed in the report for them. Anything else goes to the reviewer as in
+step 1b's "Cleared" case.
+
 Done when every approved ticket is merged, moved, or listed.
 
 ### 1b. Sweep merge conflicts
