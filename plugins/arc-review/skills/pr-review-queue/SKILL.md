@@ -37,6 +37,45 @@ each, resolve the PR (step 3) and run
 
 Done when every approved ticket is merged, moved, or listed.
 
+### 1b. Sweep merge conflicts
+
+GitHub's `mergeable` compares a stacked PR only with its immediate base, so it misses a stack
+that no longer merges into `main`. Test against `main` instead, without a checkout:
+
+```
+git fetch origin main <branch>
+git merge-tree --write-tree --name-only origin/main origin/<branch>
+```
+
+Exit status 1 is a conflict; the lines after the tree id name the files. Run it for every ticket
+in a status other than Merged and Merged into Stack.
+
+**Conflicted.** Group the tickets by stack; the lowest conflicting PR is the one to fix. Find the
+`main` merge that caused it by re-running `merge-tree` against each first-parent commit of
+`main` since the branch's merge-base: the first that conflicts is the cause. On that ticket:
+
+- Add the `merge-conflict` label (`editJiraIssue`, sending the full label list).
+- Comment once: `Conflicts with main since <sha> (#<PR>): <file> (<n> hunks), …`, and for a
+  stack, the PRs above it that it blocks.
+
+The PRs above it get no label and no comment. A ticket already labelled gets no second comment.
+
+**Cleared.** A labelled ticket whose branch now merges cleanly: the author has resolved it.
+
+1. List the commits since the last reviewed head (`commit_id` of this reviewer's latest review).
+2. Each merge commit among them: `git show --remerge-diff <sha>` shows how the author resolved
+   it. A rebase: `git range-diff <old-base>..<reviewed-head> <new-base>..<head>`.
+3. Only merges or rebases onto `main`, and a resolution that keeps both sides' intent within the
+   conflicting hunks: remove the label, comment `Conflict resolved in <sha>; resolution
+   checked.`, keep the status. Check the reviewer's approval still stands on GitHub
+   (`gh api .../pulls/<N>/reviews`); a dismissed approval is re-posted only on the reviewer's yes
+   (step 5).
+4. Anything else (new non-merge commits, or a resolution that changes logic outside the
+   conflict): remove the label and show the reviewer the diff; on their word the ticket goes to
+   **Ready for Re-Review** and joins the queue in step 2.
+
+Done when every open ticket's branch is tested and every label matches the result.
+
 ### 2. Build the queue
 
 ```
@@ -170,4 +209,5 @@ the review worktree and the ticket's brief, findings and draft files from the sc
 ### 7. Report
 
 Per ticket: key, PR, new status, new assignee, review URL. Then the leftovers: Approved for
-Main or for Stack but unmerged, closed unmerged, unresolved, deferred.
+Main or for Stack but unmerged, closed unmerged, unresolved, deferred. Then the conflicts: each
+labelled ticket, the `main` commit that caused it, and the PRs it blocks.

@@ -39,6 +39,14 @@ Stack ticket later moves to Approved for Main.
 
 **Approved** (10008) is retired: nothing moves a ticket into it.
 
+## Labels
+
+- `pr-review`, `pr-<N>`: on every ticket (see above).
+- `merge-conflict`: the PR's branch does not merge cleanly into current `main`. It sits beside
+  any status, never replaces it: a conflicted PR keeps its review state. Only the **lowest**
+  conflicting PR of a stack carries it, because fixing that branch carries the fix to every
+  branch above. `pr-review-queue` sets and clears it; no automation rule is involved.
+
 ## Automation (owns every assignee change)
 
 | Rule | Fires on | Does |
