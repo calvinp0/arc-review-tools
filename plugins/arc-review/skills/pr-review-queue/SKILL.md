@@ -47,6 +47,21 @@ step 1b's "Cleared" case.
 
 Done when every approved ticket is merged, moved, or listed.
 
+### 1a. Sync stacks
+
+Rebuild every stack from GitHub (`gh pr list --state open ... --json
+number,headRefName,baseRefName`, as in `pr-ticket` step 4a) and bring Jira in line with it
+(`jira.md`, "Stacks"):
+
+- A tree with a ticketed PR and no Epic gets one.
+- Each ticketed PR has its tree's Epic as parent; fix any that differs.
+- Each ticketed PR is blocked by the ticket of the PR its branch is based on now. A link from an
+  open ticket that the PR is no longer based on is removed; a link from a Merged or Merged into
+  Stack ticket stays as history.
+- An Epic whose children are all Merged or Merged into Stack moves to **Merged**.
+
+Done when every open ticketed PR's parent and blocking link match GitHub.
+
 ### 1b. Sweep merge conflicts
 
 GitHub's `mergeable` compares a stacked PR only with its immediate base, so it misses a stack
@@ -60,7 +75,8 @@ git merge-tree --write-tree --name-only origin/main origin/<branch>
 Exit status 1 is a conflict; the lines after the tree id name the files. Run it for every ticket
 in a status other than Merged and Merged into Stack.
 
-**Conflicted.** Group the tickets by stack; the lowest conflicting PR is the one to fix. Find the
+**Conflicted.** Group the tickets by Epic; the lowest conflicting PR, following the Blocks
+links, is the one to fix. Find the
 `main` merge that caused it by re-running `merge-tree` against each first-parent commit of
 `main` since the branch's merge-base: the first that conflicts is the cause. On that ticket:
 
@@ -89,7 +105,8 @@ Done when every open ticket's branch is tested and every label matches the resul
 ### 2. Build the queue
 
 ```
-project = ARC AND status in ("Awaiting Review", "Ready for Re-Review", "In Review")
+project = ARC AND issuetype != Epic
+AND status in ("Awaiting Review", "Ready for Re-Review", "In Review")
 AND assignee = currentUser() ORDER BY updated ASC
 ```
 

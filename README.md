@@ -20,6 +20,10 @@ author or reviewer merges                → next queue run moves the ticket to 
                                            (Merged into Stack when the base is another PR)
 ```
 
+A stacked PR's ticket sits under one Epic per GitHub stack, and each ticket "is blocked by" the
+ticket of the PR its branch is based on. `pr-ticket` places new tickets; every queue run re-syncs
+the Epics and links with GitHub.
+
 A PR whose branch no longer merges into `main` gets the `merge-conflict` label (on the lowest
 PR of a stack only) and a comment naming the `main` commit it conflicts with. The status is
 unchanged. Once the author resolves it, the next queue run checks the resolution and removes the

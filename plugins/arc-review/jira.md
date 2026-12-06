@@ -39,6 +39,25 @@ Stack ticket later moves to Approved for Main.
 
 **Approved** (10008) is retired: nothing moves a ticket into it.
 
+## Stacks
+
+A GitHub stack is a tree of PRs, each based on the branch of the one below it, the bottom one on
+`main`. A stack with at least one ticketed PR has one **Epic**; a PR on `main` with nothing
+stacked on it has none.
+
+- Epic: summary `GitHub stack <id> (<author login>)`, with `<id>` the stack number the PR
+  descriptions give ("GitHub stack #1123"), else `Stack from #<bottom PR> (<author login>)`.
+  Label `pr-stack`, reporter the stack's author, no assignee.
+- Every ticketed PR of the stack has the Epic as its **parent**.
+- Order is a **Blocks** link: the ticket of the PR a branch is based on blocks the ticket of the
+  PR stacked on it, so the stacked one reads "is blocked by". A PR with two PRs stacked on it
+  blocks both.
+- An Epic stays in **Awaiting Review** while any child is open and moves to **Merged** once every
+  child is Merged or Merged into Stack. It is never assigned and never in the review queue.
+- Find a PR's Epic through the stack: the parent of any ticketed PR in the same tree.
+
+Current: ARC-37 (GitHub stack 1123, alongd), ARC-38 (GitHub stack 1074, kfir4444).
+
 ## Labels
 
 - `pr-review`, `pr-<N>`: on every ticket (see above).
@@ -77,6 +96,14 @@ the `arc-review-tools` repo. Someone with no Jira account needs an invitation fr
 | LeenFahoum | `712020:4979dee8-5c25-4211-bf9d-0ba42c58b75e` | Leen Fahoum |
 
 ## MCP gotchas
+
+- Parent: `createJiraIssue` takes `parent: "<Epic key>"`; `editJiraIssue` takes
+  `fields: {"parent": {"key": "<Epic key>"}}`. Neither response shows the parent; confirm with
+  JQL `parent = <Epic key>`.
+- Links: `executeWrite` `createJiraIssueLink` with `{"linkType": "Blocks", "inwardIssue":
+  "<base PR's ticket>", "outwardIssue": "<stacked PR's ticket>"}`. Read existing ones from the
+  `issuelinks` field; a link added twice is two links, so read first. Removing one is a
+  destructive operation: `discover` "delete jira issue link".
 
 - `createJiraIssue` `additional_fields` takes the reporter as a **bare accountId string**,
   `{"reporter": "<accountId>"}`. A `{"id": ...}` object arrives double-wrapped and Jira answers
